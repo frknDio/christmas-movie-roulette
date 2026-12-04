@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Christmas Movie Roulette — DI &amp; BE</title>
+<meta name="description" content="Roleta natalina de filmes para DI & BE — sorteios, avaliações, conquistas e cartas colecionáveis.">
+<link rel="stylesheet" href="style.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎄</text></svg>">
+</head>
+<body>
+
+<canvas id="snow" aria-hidden="true"></canvas>
+
+<div class="app">
+
+  <!-- ============ TOPO ============ -->
+  <header class="topbar">
+    <div class="brand" id="brand">
+      <span class="brand-star" title="Dica: clique nas estrelas...">✦</span>
+      <div class="brand-text">
+        <h1>Christmas Movie Roulette</h1>
+        <p class="brand-sub">DI &amp; BE — uma coleção de filmes, memórias e conquistas</p>
+      </div>
+    </div>
+
+    <nav class="nav" aria-label="Navegação principal">
+      <button class="nav-btn active" data-view="roulette">Roleta</button>
+      <button class="nav-btn" data-view="library">Biblioteca</button>
+      <button class="nav-btn" data-view="achievements">Conquistas</button>
+      <button class="nav-btn" data-view="album">Álbum</button>
+      <button class="nav-btn" data-view="stats">Estatísticas</button>
+      <button class="nav-btn" data-view="history">Histórico</button>
+      <button class="nav-btn" data-view="settings">Configurações</button>
+    </nav>
+  </header>
+
+  <main>
+
+    <!-- ============ ROLETA ============ -->
+    <section id="view-roulette" class="view active">
+      <div class="counters">
+        <div class="counter"><span class="counter-num" id="c-available">0</span><span class="counter-lbl">Disponíveis</span></div>
+        <div class="counter"><span class="counter-num" id="c-drawn">0</span><span class="counter-lbl">Sorteados</span></div>
+        <div class="counter"><span class="counter-num" id="c-watched">0</span><span class="counter-lbl">Assistidos</span></div>
+      </div>
+
+      <div class="wheel-stage">
+        <div class="wheel-glow" aria-hidden="true"></div>
+
+        <div class="wheel-pointer" aria-hidden="true">
+          <svg viewBox="0 0 40 56"><path d="M20 56 L2 14 A20 20 0 1 1 38 14 Z" fill="url(#pg)"/><defs><linearGradient id="pg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e8cf8b"/><stop offset="1" stop-color="#a8791a"/></linearGradient></defs></svg>
+        </div>
+
+        <div class="wheel-wrap">
+          <svg id="wheel" viewBox="-110 -110 220 220" role="img" aria-label="Roleta de filmes">
+            <circle cx="0" cy="0" r="106" fill="none" stroke="#c9a227" stroke-width="2" opacity=".5"/>
+            <g id="wheel-slices"></g>
+            <circle cx="0" cy="0" r="103" fill="none" stroke="rgba(201,162,39,.55)" stroke-width="1.5"/>
+            <circle cx="0" cy="0" r="24" fill="#12100c" stroke="#c9a227" stroke-width="2.5"/>
+            <text x="0" y="6" text-anchor="middle" font-size="20" fill="#e8cf8b" font-family="Georgia,serif">✦</text>
+          </svg>
+          <div class="wheel-empty" id="wheel-empty" hidden>
+            <p>🎞️</p>
+            <strong>A roleta está vazia</strong>
+            <span>Adicione filmes na Biblioteca para começar.</span>
+            <button class="btn btn-ghost" data-goto="library">Ir para a Biblioteca</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="spin-area">
+        <button class="btn btn-spin" id="btn-spin">
+          <span class="btn-spin-icon">🎲</span>
+          <span>Girar a Roleta</span>
+        </button>
+        <p class="spin-hint" id="spin-hint">Gire quantas vezes quiser — o filme sorteado sai da roleta.</p>
+      </div>
+
+      <div class="last-result" id="last-result" hidden></div>
+    </section>
+
+    <!-- ============ BIBLIOTECA ============ -->
+    <section id="view-library" class="view">
+      <div class="section-head">
+        <h2>Biblioteca de Filmes</h2>
+        <button class="btn btn-gold" id="btn-add-movie">+ Adicionar Filme</button>
+      </div>
+
+      <div class="filters">
+        <input type="search" id="f-search" class="input" placeholder="Pesquisar por título, diretor, gênero...">
+        <select id="f-status" class="input">
+          <option value="">Todos os status</option>
+          <option value="available">Disponível</option>
+          <option value="drawn">Sorteado</option>
+          <option value="watched">Assistido</option>
+        </select>
+        <select id="f-genre" class="input"><option value="">Todos os gêneros</option></select>
+        <select id="f-rating" class="input">
+          <option value="">Qualquer avaliação</option>
+          <option value="rated">Com nota do casal</option>
+          <option value="unrated">Sem nota do casal</option>
+          <option value="5">★ 5 estrelas</option>
+          <option value="4">★ 4+ estrelas</option>
+          <option value="3">★ 3+ estrelas</option>
+        </select>
+        <label class="chk"><input type="checkbox" id="f-fav"> Só favoritos</label>
+      </div>
+
+      <div class="movie-grid" id="movie-grid"></div>
+      <div class="empty-state" id="library-empty" hidden>
+        <p>🎬</p>
+        <strong>Nenhum filme por aqui ainda</strong>
+        <span>Adicione os filmes que vocês querem sortear neste Natal.</span>
+      </div>
+    </section>
+
+    <!-- ============ CONQUISTAS ============ -->
+    <section id="view-achievements" class="view">
+      <div class="section-head">
+        <h2>Conquistas</h2>
+        <div class="pill" id="ach-counter">0 / 0</div>
+      </div>
+      <div class="ach-grid" id="ach-grid"></div>
+    </section>
+
+    <!-- ============ ÁLBUM ============ -->
+    <section id="view-album" class="view">
+      <div class="section-head">
+        <h2>Álbum de Cartas</h2>
+        <div class="pill" id="album-counter">0 / 0</div>
+      </div>
+      <p class="section-note">Cada conquista desbloqueada revela uma carta colecionável. As cartas ficam salvas para sempre.</p>
+      <div class="album-grid" id="album-grid"></div>
+    </section>
+
+    <!-- ============ ESTATÍSTICAS ============ -->
+    <section id="view-stats" class="view">
+      <div class="section-head"><h2>Estatísticas</h2></div>
+      <div class="stats-grid" id="stats-grid"></div>
+      <div class="section-head" style="margin-top:2.5rem"><h2>Favoritos de DI &amp; BE</h2></div>
+      <div class="fav-list" id="fav-list"></div>
+    </section>
+
+    <!-- ============ HISTÓRICO ============ -->
+    <section id="view-history" class="view">
+      <div class="section-head"><h2>Histórico de Sorteios</h2></div>
+      <div class="history-list" id="history-list"></div>
+      <div class="empty-state" id="history-empty" hidden>
+        <p>🎟️</p>
+        <strong>Nenhum sorteio ainda</strong>
+        <span>Gire a roleta para criar o primeiro ingresso.</span>
+      </div>
+    </section>
+
+    <!-- ============ CONFIGURAÇÕES ============ -->
+    <section id="view-settings" class="view">
+      <div class="section-head"><h2>Configurações</h2></div>
+
+      <div class="settings-card">
+        <h3>Som &amp; Efeitos</h3>
+        <label class="row"><span>Efeitos sonoros</span><input type="checkbox" id="s-sound"></label>
+        <label class="row"><span>Volume</span><input type="range" id="s-volume" min="0" max="100" step="1"></label>
+        <label class="row"><span>Neve na tela</span><input type="checkbox" id="s-snow"></label>
+        <label class="row"><span>Tema claro</span><input type="checkbox" id="s-theme"></label>
+      </div>
+
+      <div class="settings-card">
+        <h3>Backup dos Dados</h3>
+        <p class="muted">Todo o progresso é salvo automaticamente no navegador (localStorage). Faça backups para não perder nada.</p>
+        <div class="btn-row">
+          <button class="btn btn-gold" id="btn-export">⬇ Exportar Backup</button>
+          <button class="btn btn-ghost" id="btn-import">⬆ Importar Backup</button>
+          <input type="file" id="file-import" accept="application/json" hidden>
+        </div>
+      </div>
+
+      <div class="settings-card danger">
+        <h3>Zona de Perigo</h3>
+        <p class="muted">Apaga filmes, sorteios, avaliações, conquistas e cartas. Não pode ser desfeito.</p>
+        <button class="btn btn-danger" id="btn-reset">Reiniciar Experiência</button>
+      </div>
+
+      <div class="settings-card">
+        <h3>Sobre</h3>
+        <p class="muted">Christmas Movie Roulette — feito para DI &amp; BE.<br>Versão 1.0 · Dados salvos localmente no seu navegador.</p>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="footer">
+    <span>✦ Feito com carinho para DI &amp; BE ✦</span>
+  </footer>
+</div>
+
+<!-- ============ MODAL ============ -->
+<div class="modal-root" id="modal-root" hidden>
+  <div class="modal-backdrop" data-close></div>
+  <div class="modal" role="dialog" aria-modal="true">
+    <button class="modal-close" data-close aria-label="Fechar">✕</button>
+    <div class="modal-body" id="modal-body"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="script.js"></script>
+</body>
+</html>
